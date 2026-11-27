@@ -1,0 +1,2 @@
+﻿threshold,youden_j,calibration_tpr,calibration_fpr,calibration_auc,split_seed,calibration_method,calibration_images,threshold_method,analysis_ratios
+6.299301245239882e-05,0.6166666666666667,0.8666666666666667,0.25,0.8058333333333333,42,LSB,20,Youden J,"0.1,0.2,0.4,1.0"

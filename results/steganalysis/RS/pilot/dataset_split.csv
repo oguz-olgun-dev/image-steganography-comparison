@@ -1,0 +1,11 @@
+image,split,split_seed
+60.pgm,calibration,42
+22.pgm,calibration,42
+57.pgm,calibration,42
+19.pgm,calibration,42
+95.pgm,test,42
+38.pgm,test,42
+29.pgm,test,42
+81.pgm,test,42
+8.pgm,test,42
+58.pgm,test,42

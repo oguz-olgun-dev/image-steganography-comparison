@@ -1,0 +1,2 @@
+﻿threshold,youden_j,calibration_tpr,calibration_fpr,calibration_auc,split_seed,calibration_method,calibration_images,threshold_method,detection_score_method,mask,group_size,pilot_mode
+0.01378631591796875,1.0,1.0,0.0,1.0,42,LSB,20,Youden J,RS symmetry difference,"0,1,1,0",4,False
