@@ -24,9 +24,9 @@ Ana yöntem karşılaştırması, JPEG ve Gaussian Noise deneyleri ile Chi-Squar
 ```text
 steganography-project/
 ├── data/
-│   ├── original/BOSSbase/    # Kaynak PGM görüntüleri
-│   ├── stego/                # Üretilen stego görüntüleri
-│   └── attacked/             # Saldırı uygulanmış görüntüler
+│   ├── original/BOSSbase/    # İlk 100 kaynak PGM görüntüsü ve lisans bildirimi
+│   ├── stego/                # Üretilen stego görüntüleri (Git dışında)
+│   └── attacked/             # Saldırı uygulanmış görüntüler (Git dışında)
 ├── experiments/              # Tek görüntü ve veri seti deneyleri
 ├── notebooks/                # Analiz, tablo ve grafikler
 ├── results/                  # Deney CSV dosyaları ve grafikler
@@ -39,7 +39,10 @@ steganography-project/
 │   └── utils/                # Dosya yolları, mesaj üretimi, yardımcı fonksiyonlar
 ├── tests/                    # Birim testleri
 ├── requirements.txt
-├── requirements-lock.txt     # Tam ortam kaydı (yerel olarak oluşturulur)
+├── requirements-lock.txt     # Tam ortam kaydı
+├── python-version.txt        # Deney ortamının Python sürümü
+├── .gitattributes            # PGM dosyaları için binary ayarı
+├── .gitignore
 └── README.md
 ```
 
@@ -67,41 +70,46 @@ Bu tam liste Windows'a özgü bağımlılıklar içerebilir. Mevcut çalışan o
 
 ## 4. Veri seti
 
-BOSSbase veri setinden sayısal dosya adı sırasına göre ilk 100 gri seviye PGM görüntüsü kullanılmıştır. Görüntüler 512 × 512 piksel ve 8 bit yoğunluk değerlerine sahiptir.
+BOSSbase veri setinden sayısal dosya adı sırasına göre ilk 100 gri seviye PGM görüntüsü (1.pgm–100.pgm) kullanılmıştır. Görüntüler 512 × 512 piksel ve 8 bit yoğunluk değerlerine sahiptir.
 
-Veri setini yetkili dağıtım kaynağından temin edin ve sayısal dosya adlarını değiştirmeden aşağıdaki klasöre yerleştirin:
+Deneylerin yeniden üretilebilmesi için kullanılan 100 kaynak görüntü proje deposuna dahil edilmek üzere hazırlanmıştır. Bu görüntüler depoda mevcutsa veri setini ayrıca indirmek gerekmez.
 
 ```text
 data/original/BOSSbase/
 ├── 1.pgm
 ├── 2.pgm
 ├── ...
-└── 100.pgm
+├── 100.pgm
+└── LICENSE_NOTICE.txt
 ```
 
-Veri seti ile toplu üretilen stego ve saldırı görüntüleri Git deposuna dahil edilmemelidir. Deney kodları gerekli çıktı klasörlerini oluşturur. Veri setinin dağıtım koşullarına uyulmalıdır.
+- Veri seti kaynağı: [BOSSbase – DDE, Binghamton University](https://dde.binghamton.edu/download/).
+- Kullanım amacı: Akademik araştırma ve deneylerin tekrarlanabilirliği.
+- Lisans bilgileri: [LICENSE_NOTICE.txt](data/original/BOSSbase/LICENSE_NOTICE.txt). Bu dosya bildirilen kullanım ve dağıtım koşullarını özetler; orijinal lisans metni yerine geçmez. Yeniden dağıtım öncesinde hak sahibinin geçerli lisans koşulları doğrulanmalıdır.
+
+Yalnızca deneylerde kullanılan ilk 100 kaynak görüntü paylaşım kapsamındadır. Diğer BOSSbase görüntüleri, üretilen stego görüntüleri (`data/stego/`) ve saldırı uygulanmış görüntüler (`data/attacked/`) Git deposuna dahil edilmez. Deney kodları gerekli çıktı klasörlerini oluşturur. PGM dosyaları `.gitattributes` ile binary olarak tanımlanır ve satır sonu dönüşümüne tabi tutulmaz.
 
 ## 5. Deney tasarımı
 
-| Parametre                          | Değer                                        |
-| ---------------------------------- | -------------------------------------------- |
-| Kaynak görüntü sayısı              | 100                                          |
-| Hedef payload oranları             | 0.1, 0.2, 0.4 bpp                            |
-| Mesaj türü                         | Seed ile üretilen alfanümerik ASCII metin    |
-| Mesaj seed formülü                 | 42 + image_index × 100 + bpp_index           |
-| Mesaj uzunluk başlığı              | 32 bit                                       |
-| DCT kuantizasyon adımı (ana deney) | 10.0                                         |
-| JPEG kalite seviyeleri             | 99, 90, 70                                   |
-| Gaussian Noise ortalaması          | 0                                            |
-| Gaussian Noise sigma seviyeleri    | 0.5, 1, 5                                    |
-| Gürültü seed formülü               | 10000 + image_index                          |
-| Steganaliz ayrımı                  | 20 kalibrasyon / 80 test kaynak görüntüsü    |
-| Ayrım seed değeri                  | 42                                           |
-| Eşik seçimi                        | ROC üzerinden Youden J                       |
-| Kalibrasyon yöntemi                | Normal LSB, üç BPP seviyesi                  |
-| Chi-Square analiz bölgeleri        | Görüntünün ilk %10, %20, %40 ve %100 pikseli |
-| RS grup yapısı                     | Yatay, örtüşmeyen 4 piksel                   |
-| RS maskeleri                       | (0, 1, 1, 0) ve (0, -1, -1, 0)               |
+| Parametre                       | Değer                                        |
+| ------------------------------- | -------------------------------------------- |
+| Kaynak görüntü sayısı           | 100                                          |
+| Hedef payload oranları          | 0.1, 0.2, 0.4 bpp                            |
+| Mesaj türü                      | Seed ile üretilen alfanümerik ASCII metin    |
+| Mesaj seed formülü              | 42 + image_index × 100 + bpp_index           |
+| Mesaj uzunluk başlığı           | 32 bit                                       |
+| DCT kuantizasyon adımı          | 10.0                                         |
+| JPEG kalite seviyeleri          | 99, 90, 70                                   |
+| Gaussian Noise ortalaması       | 0                                            |
+| Gaussian Noise sigma seviyeleri | 0.5, 1, 5                                    |
+| Gürültü seed formülü            | 10000 + image_index                          |
+| Steganaliz ayrımı               | 20 kalibrasyon / 80 test kaynak görüntüsü    |
+| Ayrım seed değeri               | 42                                           |
+| Eşik seçimi                     | ROC üzerinden Youden J                       |
+| Kalibrasyon yöntemi             | Normal LSB, üç BPP seviyesi                  |
+| Chi-Square analiz bölgeleri     | Görüntünün ilk %10, %20, %40 ve %100 pikseli |
+| RS grup yapısı                  | Yatay, örtüşmeyen 4 piksel                   |
+| RS maskeleri                    | (0, 1, 1, 0) ve (0, -1, -1, 0)               |
 
 Mesajlar aynı kaynak görüntü ve hedef BPP için yöntemler arasında ortak üretilir. Gaussian Noise deneyinde aynı görüntüye ait standart normal örnekler yöntemler ve BPP seviyeleri arasında ortak seed ile üretilir. Chi-Square ve RS deneyleri aynı kaynak görüntü ayrımını kullanır. Eşikler her saldırı için kalibrasyon kümesinden ayrı ayrı belirlenir ve testte sabit tutulur.
 
@@ -133,7 +141,9 @@ python -m experiments.run_chi_square_steganalysis
 python -m experiments.run_rs_steganalysis
 ```
 
-RS deneyi, Chi-Square deneyinde oluşturulan `dataset_split.csv` dosyasını kullanır. Bu nedenle sıralamayı koruyun. Ana deney için RS dosyasındaki `PILOT_MODE = False` ayarını kullanın. Pilot çıktıları ayrı `pilot/` klasörüne kaydedilir.
+RS deneyi, Chi-Square deneyinde oluşturulan `dataset_split.csv` dosyasını kullanır. İki steganaliz yönteminin aynı kalibrasyon ve test görüntüleri üzerinde adil biçimde karşılaştırılabilmesi için veri seti ayrımı yeniden oluşturulmamıştır. Bu nedenle deneylerin çalıştırılma sırası korunmalıdır.
+
+Ana deney için RS dosyasındaki `PILOT_MODE = False` ayarı kullanılmalıdır. Pilot deneylerin çıktıları ayrı `pilot/` klasörüne kaydedilir.
 
 Kodda steganaliz çıktı klasörü `results/STEGANALYSIS/` olarak tanımlıdır. Mevcut Windows ortamında klasör adı `results/steganalysis/` biçiminde de görünebilir. Linux gibi büyük/küçük harfe duyarlı dosya sistemlerinde klasör adını kodla tutarlı hale getirin.
 
@@ -145,7 +155,7 @@ python -m experiments.run_dct
 python -m experiments.run_dwt
 ```
 
-Bu deneyler algoritmaları göstermek içindir. Tek görüntü DCT deneyindeki kuantizasyon adımı 12.0'dır; ana deneydeki 10.0 ayarıyla karıştırılmamalıdır.
+Bu deneyler algoritmaları göstermek içindir. Tek örnekler üzerinde bir pgm dosyasını inceler.
 
 ## 7. Notebook'lar
 
@@ -184,7 +194,20 @@ Son notebook mevcut deney CSV'lerini okuyarak `results/FINAL_COMPARISON/tables/`
 | TPR / FPR                 | Stego tespit oranı / doğal görüntülerde yanlış alarm oranı.                       |
 | ROC-AUC                   | Eşikten bağımsız sıralama temelli ayırt edicilik.                                 |
 
-Temel gömme deneylerinde başarısız çıkarıma atanan BER=1 değeri bir başarısızlık cezasıdır; ölçülmüş Raw BER değildir. Farklı uzunluktaki bit dizileri karşılaştırılırken eksik/fazla bitler hata olarak sayılır ve uzun dizinin bit sayısına bölünür.
+Temel gömme ve çıkarma deneylerinde mesaj çıkarma işleminin başarısız olduğu durumlarda BER = 1 değeri bir başarısızlık cezası olarak atanır.
+
+İlk JPEG dayanıklılık deneylerinde, mesaj çıkarma işleminin başarısız olması nedeniyle BER değerlerinin 1 olarak raporlanması, yöntemlerin gerçek bit düzeyindeki dayanıklılıklarının karşılaştırılmasını zorlaştırmıştır. Mesaj uzunluğunu taşıyan 32 bitlik başlığın (header) bozulması durumunda, mesajın veri kısmı (payload) kısmen veya tamamen korunmuş olsa bile normal mesaj çıkarma işlemi başarısız olabilmektedir.
+
+Bu nedenle dayanıklılık deneylerinin değerlendirme mekanizması yeniden düzenlenmiş ve başlıktan bağımsız ham bit çıkarma (Raw Bit Extraction) yaklaşımı eklenmiştir. Mesajın deney öncesinde bilinen gerçek uzunluğu kullanılarak payload bitleri çıkarılmış ve gerçek bit hata oranı (Raw BER) hesaplanmıştır. Aynı yaklaşım Gaussian Noise deneylerinde de kullanılmıştır.
+
+Farklı uzunluktaki bit dizileri karşılaştırılırken ortak bölümdeki hatalı bitlerin yanı sıra eksik veya fazla bitler de hata olarak değerlendirilir. Toplam hata sayısı, uzun olan bit dizisinin uzunluğuna bölünür.
+
+Sonuç olarak dayanıklılık deneylerinde iki ayrı metrik raporlanmaktadır:
+
+- **Raw BER:** Başlıktan bağımsız olarak payload bitlerinin ne ölçüde korunduğunu gösterir.
+- **Exact Success Rate:** Normal başlık tabanlı çıkarma işlemiyle mesajın eksiksiz ve hatasız elde edilme oranını gösterir.
+
+Raw BER hesaplamasında mesaj uzunluğunun önceden bilinmesi, deneysel değerlendirme amacıyla kullanılan bir koşuldur. Gerçek kullanımda alıcının mesaj uzunluğunu önceden bildiği varsayılmamaktadır.
 
 ## 9. Ana sonuçlar
 
@@ -222,7 +245,7 @@ python -m pytest tests/ -q
 Refactoring sonrasında mevcut yerel ortamda bildirilen sonuç:
 
 ```text
-172 passed in 2.99s
+172 passed in time s
 ```
 
 Testler algoritma davranışı, çıkarım, metrikler, dayanıklılık, steganaliz ve ortak yardımcı fonksiyonları kapsar. Birim testlerinin başarılı olması tüm deney CSV'lerinin refactoring öncesiyle eşit olduğunu tek başına kanıtlamaz. Gerçek görüntüler üzerindeki nihai regresyon karşılaştırması ayrıca gerçekleştirilmelidir.
