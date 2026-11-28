@@ -157,16 +157,15 @@ Sanal ortamın Python kernel'ini kullanın. Mevcut CSV dosyaları varsa analiz n
 
 | Notebook                           | İçerik                                   |
 | ---------------------------------- | ---------------------------------------- |
-| `01_image_processing.ipynb`        | Görüntü işleme temelleri                 |
-| `02_lsb_implementation.ipynb`      | Normal ve Keyed LSB                      |
-| `03_dct_implementation.ipynb`      | DCT-QIM                                  |
-| `04_dwt_implementation.ipynb`      | Integer Haar DWT                         |
-| `05_metrics_analysis.ipynb`        | Temel metrik karşılaştırmaları           |
-| `06_jpeg_robustness.ipynb`         | JPEG dayanıklılığı                       |
-| `07_noise_robustness.ipynb`        | Gaussian Noise dayanıklılığı             |
-| `08_chi_square_steganalysis.ipynb` | Chi-Square analizi                       |
-| `09_rs_steganalysis.ipynb`         | RS analizi ve Chi-Square karşılaştırması |
-| `10_final_comparison.ipynb`        | Genel karşılaştırma                      |
+| `01_lsb_implementation.ipynb`      | Normal ve Keyed LSB                      |
+| `02_dct_implementation.ipynb`      | DCT-QIM                                  |
+| `03_dwt_implementation.ipynb`      | Integer Haar DWT                         |
+| `04_metrics_analysis.ipynb`        | Temel metrik karşılaştırmaları           |
+| `05_jpeg_robustness.ipynb`         | JPEG dayanıklılığı                       |
+| `06_noise_robustness.ipynb`        | Gaussian Noise dayanıklılığı             |
+| `07_chi_square_steganalysis.ipynb` | Chi-Square analizi                       |
+| `08_rs_steganalysis.ipynb`         | RS analizi ve Chi-Square karşılaştırması |
+| `09_final_comparison.ipynb`        | Genel karşılaştırma                      |
 
 Son notebook mevcut deney CSV'lerini okuyarak `results/FINAL_COMPARISON/tables/` altında 6 tablo ve `results/graphs/FINAL_COMPARISON/` altında 12 grafik üretir. Kaynak deney CSV'lerini değiştirmez.
 
@@ -202,7 +201,7 @@ Aşağıdaki steganaliz değerleri, üç hedef BPP seviyesinin eşit ağırlıkl
 - DWT, incelenen iki steganaliz skorunda genel olarak rastgele sıralamaya yakın AUC değerleri vermiştir. Bu, tüm steganaliz yöntemlerine karşı güvenlik garantisi değildir.
 - DCT'de 83.pgm görüntüsü 0.4 bpp seviyesinde gömme başarısızlığı göstermiştir. Bu kayıt saldırısız başarı hesabına dahil edilir; ilgili eksik stego çifti dayanıklılık ve steganaliz değerlendirmelerinde ayrı ele alınır.
 
-Ayrıntılı sayısal değerler için deney CSV dosyaları ve `10_final_comparison.ipynb` çıktıları esas alınmalıdır.
+Ayrıntılı sayısal değerler için deney CSV dosyaları ve `09_final_comparison.ipynb` çıktıları esas alınmalıdır.
 
 ## 10. Bilimsel sınırlılıklar
 
