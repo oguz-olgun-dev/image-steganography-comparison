@@ -82,3 +82,12 @@ def mean_metric(
     return float(
         np.mean(values)
     )
+
+def prepare_stego_outputs(image_files, bpp_values, method, variant=None):
+    """Clear only generated stego files targeted by the new dataset run."""
+    from src.utils.paths import get_stego_dir
+
+    for bpp in bpp_values:
+        directory = get_stego_dir(method, bpp=bpp, variant=variant, create=False)
+        for image_path in image_files:
+            (directory / image_path.name).unlink(missing_ok=True)

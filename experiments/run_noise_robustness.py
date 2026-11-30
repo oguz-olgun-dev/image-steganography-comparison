@@ -44,6 +44,7 @@ from src.utils.experiment_helpers import (
     DEFAULT_BPP_VALUES,
     generate_experiment_seed,
     calculate_message_bytes,
+    validate_baseline,
 )
 
 from src.utils.file_handler import (
@@ -309,48 +310,14 @@ def main():
 
                     continue
 
-                stego = load_grayscale_image(
-                    stego_path
-                )
-
-                # ==================================
-                # SALDIRISIZ RAW BER KONTROLU
-                # ==================================
-
                 try:
-
-                    baseline_bits = extract_payload_bits(
-                        method,
-                        stego,
-                        message_bytes,
-                        quantization_step=DCT_QUANTIZATION_STEP
+                    stego = load_grayscale_image(stego_path)
+                    baseline_ber = validate_baseline(
+                        method, stego, original_message, DCT_QUANTIZATION_STEP,
+                        expected_shape=cover.shape
                     )
 
-                    baseline_ber = calculate_bit_ber(
-                        original_bits,
-                        baseline_bits
-                    )
-
-                    if baseline_ber != 0.0:
-
-                        raise ValueError(
-                            f"Baseline BER is not zero: "
-                            f"{baseline_ber}"
-                        )
-
-                    baseline_message = decode_message(
-                        method,
-                        stego,
-                        quantization_step=DCT_QUANTIZATION_STEP
-                    )
-
-                    if baseline_message != original_message:
-
-                        raise ValueError(
-                            "Baseline exact decode failed."
-                        )
-
-                except (ValueError, UnicodeError) as exc:
+                except (ValueError, UnicodeError, OSError) as exc:
 
                     for sigma in NOISE_SIGMAS:
 

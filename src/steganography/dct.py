@@ -56,13 +56,23 @@ def _qim_embed(coefficient, bit, step):
     return round((coefficient - step / 2) / step) * step + step / 2
 
 
+def _validate_cover(image):
+    image = np.asarray(image)
+    if image.ndim != 2:
+        raise ValueError("DCT yalnızca gri tonlamalı 2D görüntü kabul eder.")
+    if image.dtype != np.uint8 or image.size == 0:
+        raise ValueError("DCT görüntüsü boş olmamalı ve uint8 olmalıdır.")
+    height, width = image.shape
+    if height % BLOCK_SIZE != 0 or width % BLOCK_SIZE != 0:
+        raise ValueError("Görüntü boyutları 8'in katı olmalıdır.")
+    return image
+
+
 def calculate_dct_capacity(image):
     """Görüntünün taşıyabileceği maksimum mesaj boyutunu byte olarak hesaplar."""
 
+    image = _validate_cover(image)
     height, width = image.shape
-
-    if height % BLOCK_SIZE != 0 or width % BLOCK_SIZE != 0:
-        raise ValueError("Görüntü boyutları 8'in katı olmalıdır.")
 
     block_count = (height // BLOCK_SIZE) * (width // BLOCK_SIZE)
     total_bits = block_count * len(DCT_POSITIONS)
@@ -94,24 +104,16 @@ def encode_dct(image, message, quantization_step=QUANTIZATION_STEP):
         Stego görüntü.
     """
 
-    image = np.asarray(image)
-
-    if image.ndim != 2:
-        raise ValueError("DCT yalnızca gri tonlamalı 2D görüntü kabul eder.")
-
-    if quantization_step <= 0:
-        raise ValueError("Quantization step sıfırdan büyük olmalıdır.")
-
+    image = _validate_cover(image)
+    if not np.isfinite(quantization_step) or quantization_step <= 0:
+        raise ValueError("Quantization step sonlu ve sıfırdan büyük olmalıdır.")
     height, width = image.shape
-
-    if height % BLOCK_SIZE != 0 or width % BLOCK_SIZE != 0:
-        raise ValueError("Görüntü boyutları 8'in katı olmalıdır.")
 
     bits = _message_to_bits(message)
 
     capacity = calculate_dct_capacity(image)
 
-    if len(message.encode("utf-8")) > capacity:
+    if len(bits) > (height // BLOCK_SIZE) * (width // BLOCK_SIZE) * len(DCT_POSITIONS):
         raise ValueError(
             f"Mesaj kapasiteyi aşıyor. Maksimum kapasite: {capacity} byte"
         )

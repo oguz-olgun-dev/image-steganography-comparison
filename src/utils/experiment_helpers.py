@@ -151,3 +151,22 @@ def calculate_actual_embedding_bpp(
         total_embedded_bits
         / total_pixels
     )
+
+def validate_baseline(method, stego, original_message, quantization_step,
+                      expected_shape=None):
+    """Validate clean stego payload and normal header-based extraction."""
+    from src.extraction.extractor import decode_message, extract_payload_bits
+    from src.metrics.bit_metrics import calculate_bit_ber, message_to_bits
+
+    if expected_shape is not None and stego.shape != expected_shape:
+        raise ValueError("Baseline image shape mismatch.")
+    message_bytes = len(original_message.encode("utf-8"))
+    bits = extract_payload_bits(
+        method, stego, message_bytes, quantization_step=quantization_step
+    )
+    ber = calculate_bit_ber(message_to_bits(original_message), bits)
+    if ber != 0.0:
+        raise ValueError(f"Baseline BER is not zero: {ber}")
+    if decode_message(method, stego, quantization_step=quantization_step) != original_message:
+        raise ValueError("Baseline exact decode failed.")
+    return ber

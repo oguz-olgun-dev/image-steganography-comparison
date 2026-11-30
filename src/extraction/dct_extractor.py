@@ -180,7 +180,10 @@ def _validate_dct_image(
             "2D goruntu kabul eder."
         )
 
-    if quantization_step <= 0:
+    if stego_image.dtype != np.uint8 or stego_image.size == 0:
+        raise ValueError("DCT stego görüntüsü boş olmamalı ve uint8 olmalıdır.")
+
+    if not np.isfinite(quantization_step) or quantization_step <= 0:
 
         raise ValueError(
             "Quantization step sifirdan "

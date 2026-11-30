@@ -41,6 +41,7 @@ from src.utils.experiment_helpers import (
 from src.utils.dataset_experiment import (
     prepare_message,
     mean_metric,
+    prepare_stego_outputs,
 )
 
 from src.utils.file_handler import (
@@ -101,6 +102,8 @@ def main():
             f"Bulunan: {len(image_files)}"
         )
 
+
+    prepare_stego_outputs(image_files, BPP_VALUES, "DWT")
 
     # ==========================================
     # 4. DENEY BILGILERI
@@ -353,10 +356,8 @@ def main():
                     / image_path.name
                 )
 
-                save_grayscale_image(
-                    stego,
-                    output_path
-                )
+                if row["decode_success"]:
+                    save_grayscale_image(stego, output_path)
 
 
             except ValueError as exc:

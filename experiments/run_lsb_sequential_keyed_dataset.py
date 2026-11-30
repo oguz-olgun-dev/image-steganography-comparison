@@ -40,6 +40,7 @@ from src.utils.experiment_helpers import (
 from src.utils.dataset_experiment import (
     prepare_message,
     mean_metric,
+    prepare_stego_outputs,
 )
 
 from src.utils.file_handler import (
@@ -113,6 +114,9 @@ def main():
             f"Bulunan: {len(image_files)}"
         )
 
+
+    prepare_stego_outputs(image_files, BPP_VALUES, "LSB", variant="normal")
+    prepare_stego_outputs(image_files, BPP_VALUES, "LSB", variant="keyed")
 
     # ==========================================
     # 4. DENEY BILGILERI
@@ -328,10 +332,8 @@ def main():
                     / image_path.name
                 )
 
-                save_grayscale_image(
-                    normal_stego,
-                    normal_path
-                )
+                if normal_row["decode_success"]:
+                    save_grayscale_image(normal_stego, normal_path)
 
 
             except (
@@ -477,10 +479,8 @@ def main():
                     / image_path.name
                 )
 
-                save_grayscale_image(
-                    keyed_stego,
-                    keyed_path
-                )
+                if keyed_row["decode_success"]:
+                    save_grayscale_image(keyed_stego, keyed_path)
 
 
             except (

@@ -232,7 +232,7 @@ Ayrıntılı sayısal değerler için deney CSV dosyaları ve `09_final_comparis
 - Chi-Square tespit skoru birden çok önceden tanımlanmış görüntü bölgesindeki p-değerlerinin maksimumudur; birleşik, kalibre edilmiş bir hipotez testi p-değeri değildir.
 - RS sınıflandırması, pozitif ve negatif maskelerle elde edilen R/S grup oranlarının mutlak simetri farklarından türetilen skoru kullanır. Klasik RS payload tahmini ayrı bir hesaplamadır ve sıralı LSB ile alfanümerik bit dağılımı nedeniyle sapmalar gösterebilir. DCT/DWT için gerçek payload tahmini olarak yorumlanmaz.
 - Eşikler Normal LSB üzerinde kalibre edilmiştir. Dönüşüm tabanlı yöntemler için ayrı optimize edilmemiştir. Pilot görüntüler ana ayrımın alt kümesidir.
-- Raw BER, gerçek mesaj uzunluğu önceden bilinen bir değerlendirmedir. Exact Success Rate ise normal başlık tabanlı mesaj çıkarımını ölçer. JPEG kodunda Noise kodundaki gibi ayrı bir baseline doğrulama aşaması yoktur.
+- Raw BER, gerçek mesaj uzunluğu önceden bilinen bir değerlendirmedir. Exact Success Rate ise normal başlık tabanlı mesaj çıkarımını ölçer. JPEG ve Noise deneylerinde saldırı öncesi payload BER ve normal mesaj çıkarımı doğrulanır; baseline başarısızlıkları ayrı kaydedilir. Dayanıklılık özetlerinde tamamlanmış geçerli saldırı deneyleri esas alınır.
 - Orijinal dataset özetleri görsel metriklerde farklı geçerlilik filtreleri kullanır. Genel karşılaştırmada görsel kalite için ortak başarılı görüntüler, dayanıklılık için ortak tamamlanmış deneyler kullanılır. Saldırısız başarı tüm denemeleri kapsar. Steganaliz özetleri kendi eşleştirilmiş test kümelerini korur (DCT 0.4 bpp için 79, diğer kombinasyonlarda 80 çift).
 - Genel tablo farklı BPP ve saldırı seviyelerinin eşit ağırlıklı betimsel ortalamalarını verir; tek bir evrensel güvenlik skoru değildir. İstatistiksel anlamlılık testi uygulanmamıştır.
 
@@ -253,3 +253,25 @@ Testler algoritma davranışı, çıkarım, metrikler, dayanıklılık, steganal
 ## 12. Teslim ve kullanım
 
 Kod, deney parametreleri, bağımlılık kayıtları, testler, notebook'lar, deney tabloları ve grafikler projenin tekrarlanabilirlik materyalleridir. Dönem projesi raporunda ilgili akademik kaynaklar ve veri seti ayrıca kaynaklandırılmalıdır.
+
+## 13. Deney güvenilirliği güncellemesi
+
+JPEG ve Noise saldırı öncesi ham bit ve eksiksiz mesaj doğrulamasını ortak fonksiyonla yapar. JPEG CSV şemasında baseline ve tamamlanan deney sayısı alanları vardır. Veri seti gömme deneyleri başlarken yalnızca hedeflenen eski stego dosyaları temizlenir; normal çıkarımı doğrulanmış stego görüntüleri kaydedilir.
+
+Mevcut sonuçları koruyarak temiz bir ortamda doğrulama:
+
+```bash
+python -m experiments.run_clean_regression --output ../steg-regression-01
+```
+
+Bu komut yeni bir dizinde ilk 100 kaynak görüntüyü ve kodları kopyalar, testleri ve ana deneyleri çalıştırır ve 20 deney CSV'sini karşılaştırır. Sayısal tolerans rtol=1e-10, atol=1e-12'dir; eski alanlarda fark otomatik kabul edilmez. JPEG'e eklenen alanlar ayrıca listelenir. Orijinal sonuçlar değiştirilmez.
+
+DWT sınır ön işleminin tek başına etkisini ölçmek için:
+
+```bash
+python -m experiments.run_dwt_preprocessing_audit
+```
+
+Ön işlem MSE'si ile gömme MSE'sinin toplamı nihai MSE'ye eşit olmak zorunda değildir.
+
+Bu çalışma dalında tam deney regresyonu henüz çalıştırılmamıştır. Mevcut CSV ve grafikler önceki deneylere aittir; doğrulamadan sonra güncellenmelidir.

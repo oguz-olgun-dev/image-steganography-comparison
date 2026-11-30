@@ -44,6 +44,7 @@ from src.utils.experiment_helpers import (
     DEFAULT_BPP_VALUES,
     generate_experiment_seed,
     calculate_message_bytes,
+    validate_baseline,
 )
 
 from src.utils.file_handler import (
@@ -292,6 +293,7 @@ def main():
                                 "exact_decode_success": (
                                     False
                                 ),
+                                "baseline_raw_ber": None,
                                 "raw_ber": None,
                                 "jpeg_mse": None,
                                 "jpeg_psnr": None,
@@ -315,10 +317,26 @@ def main():
                     continue
 
 
-                stego = load_grayscale_image(
-                    stego_path
-                )
-
+                try:
+                    stego = load_grayscale_image(stego_path)
+                    baseline_ber = validate_baseline(
+                        method, stego, original_message, DCT_QUANTIZATION_STEP,
+                        expected_shape=cover.shape
+                    )
+                except (ValueError, UnicodeError, OSError) as exc:
+                    for quality in JPEG_QUALITIES:
+                        results.append({
+                            "image": image_path.name, "method": method,
+                            "target_bpp": target_bpp, "jpeg_quality": quality,
+                            "message_bytes": message_bytes, "seed": seed,
+                            "exact_decode_success": False, "baseline_raw_ber": None,
+                            "raw_ber": None, "jpeg_mse": None, "jpeg_psnr": None,
+                            "jpeg_ssim": None, "status": "baseline_failed",
+                            "error": str(exc),
+                        })
+                    print(f"  {method} | {target_bpp:.1f} bpp | BASELINE FAILED: {exc}",
+                          flush=True)
+                    continue
 
                 for quality in JPEG_QUALITIES:
 
@@ -338,6 +356,7 @@ def main():
                         ),
                         "seed": seed,
                         "exact_decode_success": False,
+                        "baseline_raw_ber": baseline_ber,
                         "raw_ber": None,
                         "jpeg_mse": None,
                         "jpeg_psnr": None,
@@ -561,9 +580,20 @@ def main():
                     != "missing_stego"
                 ]
 
+                valid = [
+                    row for row in available
+                    if row["status"] in ("exact_success", "exact_failed")
+                ]
+                baseline_failed_count = sum(
+                    row["status"] == "baseline_failed" for row in selected
+                )
+                experiment_failed_count = sum(
+                    row["status"] == "experiment_failed" for row in selected
+                )
+
                 exact_successful = [
                     row
-                    for row in available
+                    for row in valid
                     if row[
                         "exact_decode_success"
                     ]
@@ -585,9 +615,9 @@ def main():
 
                 exact_success_rate = (
                     exact_success_count
-                    / available_count
-                    if available_count > 0
-                    else 0.0
+                    / len(valid)
+                    if valid
+                    else None
                 )
 
 
@@ -597,7 +627,7 @@ def main():
 
                 raw_ber_values = [
                     row["raw_ber"]
-                    for row in available
+                    for row in valid
                     if row["raw_ber"]
                     is not None
                 ]
@@ -623,7 +653,7 @@ def main():
 
                     values = [
                         row[metric]
-                        for row in available
+                        for row in valid
                         if row[metric]
                         is not None
                     ]
@@ -657,6 +687,9 @@ def main():
                             total_count
                             - available_count
                         ),
+                        "baseline_failed_images": baseline_failed_count,
+                        "experiment_failed_images": experiment_failed_count,
+                        "completed_experiments": len(valid),
                         "exact_successful_extractions": (
                             exact_success_count
                         ),
@@ -714,6 +747,8 @@ def main():
 
 
     for row in summary:
+        rate = row["exact_success_rate"]
+        rate_text = f"{rate:.2%}" if rate is not None else "N/A"
 
         print(
             f"\nMethod: {row['method']}"
@@ -725,9 +760,10 @@ def main():
             f"/{row['expected_images']}"
             f"\nExact success: "
             f"{row['exact_successful_extractions']}"
-            f"/{row['available_stego_images']}"
-            f"\nExact success rate: "
-            f"{row['exact_success_rate']:.2%}"
+            f"/{row['completed_experiments']}"
+            f"\nBaseline failures: {row['baseline_failed_images']}"
+            f"\nExperiment failures: {row['experiment_failed_images']}"
+            f"\nExact success rate: {rate_text}"
             f"\nMean raw BER: "
             f"{row['mean_raw_ber']}"
             f"\nMean JPEG PSNR: "
