@@ -245,10 +245,10 @@ python -m pytest tests/ -q
 Refactoring sonrasında mevcut yerel ortamda bildirilen sonuç:
 
 ```text
-172 passed in time s
+184 passed
 ```
 
-Testler algoritma davranışı, çıkarım, metrikler, dayanıklılık, steganaliz ve ortak yardımcı fonksiyonları kapsar. Birim testlerinin başarılı olması tüm deney CSV'lerinin refactoring öncesiyle eşit olduğunu tek başına kanıtlamaz. Gerçek görüntüler üzerindeki nihai regresyon karşılaştırması ayrıca gerçekleştirilmelidir.
+Testler algoritma davranışı, çıkarım, metrikler, dayanıklılık, steganaliz ve ortak yardımcı fonksiyonları kapsar. Birim testlerinin başarılı olması tüm deney CSV'lerinin refactoring öncesiyle eşit olduğunu tek başına kanıtlamaz. Gerçek görüntüler üzerindeki regresyon karşılaştırmasında 20/20 CSV dosyasının önceki sütunları belirlenen toleranslarla eşleşmiştir.
 
 ## 12. Teslim ve kullanım
 
@@ -274,4 +274,12 @@ python -m experiments.run_dwt_preprocessing_audit
 
 Ön işlem MSE'si ile gömme MSE'sinin toplamı nihai MSE'ye eşit olmak zorunda değildir.
 
-Bu çalışma dalında tam deney regresyonu henüz çalıştırılmamıştır. Mevcut CSV ve grafikler önceki deneylere aittir; doğrulamadan sonra güncellenmelidir.
+### Doğrulama sonuçları
+
+- Yerel birim testleri: 184/184 başarılı (önceki 172 test ve 12 yeni test).
+- Temiz çalışma dizininde ana deneyler: 20/20 CSV karşılaştırması başarılı (önceki sütunlar, belirtilen sayısal toleranslar dahilinde). Regresyon mevcut Python ortamını kullanır; bağımsız bir sanal ortam kurulumu veya görüntü/grafik dosyalarının birebir karşılaştırması değildir.
+- JPEG: 2700 planlanan deney satırının 2697'si tamamlanmıştır. Tamamlanan satırların tamamında saldırı öncesi raw BER sıfırdır ve mesaj doğru çıkarılmıştır. Saldırı sonrasında 188 eksiksiz çıkarım, 2509 eksiksiz çıkarım başarısızlığı, 3 eksik stego kaydı vardır. Baseline veya deney çalışma hatası kaydedilmemiştir.
+- DWT ön işlemi: 100 görüntünün 93'ü etkilenmiştir. Ortalama MSE 0.087383, ortalama SSIM 0.999927 ve medyan PSNR 73.93 dB'dir. Değişmeyen 7 görüntüde PSNR sonsuzdur; bu nedenle tüm PSNR değerlerinin sonlu ortalama ve standart sapması raporlanmaz.
+- Tam regresyondan sonra iki yardımcı deney betiğinin okunabilirliği düzenlenmiştir. Kullanıcı birim testlerinin ve DWT ön işlem karşılaştırmasının başarılı olduğunu bildirmiştir; son düzenlemeden sonra tam regresyon tekrar çalıştırılmamıştır.
+
+Mevcut ana deneylerin sayısal sonuçları ve grafiklerinin dayandığı önceki CSV alanları korunmuştur. JPEG'in yeni doğrulama alanları ve DWT ön işlem ölçümü ek sonuçlardır.
