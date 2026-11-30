@@ -1,6 +1,7 @@
 """Run experiments in a new directory; compare existing CSVs without overwriting them."""
 import argparse
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -72,10 +73,15 @@ def main():
     logs.mkdir()
     commands = [("pytest", [sys.executable, "-m", "pytest", "tests/", "-q"])]
     commands += [(m, [sys.executable, "-m", f"experiments.{m}"]) for m in MODULES]
+    # Windows redirected stdout may otherwise use a legacy code page.
+    child_env = os.environ.copy()
+    child_env["PYTHONIOENCODING"] = "utf-8"
+    child_env["PYTHONUTF8"] = "1"
     for name, command in commands:
         print(f"Running {name}; log: {logs / (name + '.log')}", flush=True)
         with (logs / (name + ".log")).open("w", encoding="utf-8") as log:
-            subprocess.run(command, cwd=work, stdout=log, stderr=subprocess.STDOUT, check=True)
+            subprocess.run(command, cwd=work, stdout=log, stderr=subprocess.STDOUT,
+                           env=child_env, check=True)
     report = []
     for directory, names in FILES.items():
         for name in names:
